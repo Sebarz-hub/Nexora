@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta oficial NEXORA */
+:root {
+  --nexora-blue: 225 76% 40%;        /* #1E40AF Primary */
+  --tecno-teal: 173 84% 32%;         /* #0D9488 Primary */
+  --smart-amber: 38 95% 53%;         /* #F59E0B Accent */
+  --cloud-gray: 220 14% 96%;         /* #F3F4F6 Background */
+  --slate-gray: 220 9% 46%;          /* #6B7280 Text */
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 9% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 9% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 9% 20%;
+    --primary: var(--nexora-blue);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--tecno-teal);
+    --secondary-foreground: 0 0% 100%;
+    --muted: var(--cloud-gray);
+    --muted-foreground: var(--slate-gray);
+    --accent: var(--smart-amber);
+    --accent-foreground: 220 9% 15%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: var(--nexora-blue);
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 220 9% 12%;
+    --foreground: 0 0% 95%;
+    --card: 220 9% 14%;
+    --card-foreground: 0 0% 95%;
+    --popover: 220 9% 14%;
+    --popover-foreground: 0 0% 95%;
+    --primary: var(--nexora-blue);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--tecno-teal);
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 9% 18%;
+    --muted-foreground: 220 14% 75%;
+    --accent: var(--smart-amber);
+    --accent-foreground: 220 9% 15%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 95%;
+    --border: 220 9% 22%;
+    --input: 220 9% 22%;
+    --ring: var(--nexora-blue);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+}

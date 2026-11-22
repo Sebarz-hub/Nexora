@@ -1,0 +1,58 @@
+# Dependencias
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Supabase local
+.supabase/
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# Variables de entorno (nunca commitear)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+apps/web/.env.local
+apps/web/.env.*.local
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+.nyc_output/
+.vitest-cache/
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build artifacts
+*.tsbuildinfo
+next-env.d.ts
+
+# Cache de tipos generados
+apps/web/types/database.generated.ts

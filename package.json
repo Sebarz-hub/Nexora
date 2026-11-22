@@ -1,0 +1,35 @@
+{
+  "name": "nexora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NEXORA — Automatización Inteligente para Infraestructuras Modernas. Sistema de gestión de recursos institucionales.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20",
+    "pnpm": "9.15.9"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "typecheck": "pnpm --filter web typecheck",
+    "test": "pnpm --filter web test",
+    "test:unit": "pnpm --filter web test:unit",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "test:coverage": "pnpm --filter web test:coverage",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "supabase:reset": "supabase db reset",
+    "supabase:seed": "supabase db seed",
+    "setup": "bash scripts/setup.sh",
+    "dev:all": "bash scripts/dev.sh"
+  },
+  "devDependencies": {
+    "supabase": "^3.2.0",
+    "typescript": "^5.4.5"
+  }
+}
