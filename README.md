@@ -201,7 +201,7 @@ nexora_proyectofinal/
 
 ```bash
 # 1) Clonar el repositorio
-git clone https://github.com/Sebarz-hub/Nexora.git
+git clone https://github.com/ummell/nexora_proyecto_final.git
 cd nexora_proyectofinal
 
 # 2) Variables de entorno
@@ -246,7 +246,7 @@ Documentacion detallada en [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md).
 
 ADSO 36 — SENA
 
-Sebastian Aguirre | Luisa Lozano | Winston Benavides | Sergio Flores | Christian Aponte | Juan Quiroga | Stiven Ordonez
+Sebastian Aguirre | Luisa Lozano | Winston Benavides | Sergio Flores | Melissa Montoya | Juan Quiroga | Stiven Ordonez
 
 </div>
 

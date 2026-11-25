@@ -1,34 +1,27 @@
-// apps/web/components/layout/sidebar.tsx
-// Sidebar de navegación principal del dashboard.
+'use client';
 
-import Link from "next/link";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ItemMenu } from '@/lib/permisos';
+import { ICONOS } from './iconos';
 
-const items = [
-  { href: "/",          label: "Inicio" },
-  { href: "/usuarios",  label: "Usuarios" },
-  { href: "/espacios",  label: "Espacios" },
-  { href: "/inventario", label: "Inventario" },
-  { href: "/reservas",  label: "Reservas" },
-  { href: "/novedades", label: "Novedades" },
-  { href: "/reportes",  label: "Reportes" },
-];
-
-export function Sidebar() {
+export function Sidebar({ items }: { items: ItemMenu[] }) {
+  const pathname = usePathname();
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-background md:block">
-      <nav className="flex flex-col gap-1 p-4" aria-label="Navegación principal">
-        <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          NEXORA
-        </p>
-        {items.map((it) => (
-          <Link
-            key={it.href}
-            href={it.href}
-            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-          >
-            {it.label}
-          </Link>
-        ))}
+    <aside className="hidden w-60 shrink-0 flex-col bg-nexora-navy p-4 text-white md:flex">
+      <p className="mb-6 px-2 font-display text-xl font-bold">NEXORA</p>
+      <nav aria-label="Principal" className="flex flex-col gap-1">
+        {items.map((i) => {
+          const Icono = ICONOS[i.icono];
+          const activo = pathname === i.href || pathname.startsWith(`${i.href}/`);
+          return (
+            <Link key={i.href} href={i.href} aria-current={activo ? 'page' : undefined}
+              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${activo ? 'bg-nexora-blue font-medium' : 'hover:bg-white/10'}`}>
+              <Icono className="h-5 w-5" aria-hidden />
+              {i.etiqueta}
+            </Link>
+          );
+        })}
       </nav>
     </aside>
   );

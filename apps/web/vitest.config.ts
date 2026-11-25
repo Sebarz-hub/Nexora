@@ -8,7 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./tests/unit/setup.ts"],
-    include: ["tests/unit/**/*.{test,spec}.{ts,tsx}"],
+    include: ['tests/unit/**/*.{test,spec}.{ts,tsx}', 'lib/**/*.test.ts', 'tests/rls/**/*.test.ts'],
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "lcov"],
