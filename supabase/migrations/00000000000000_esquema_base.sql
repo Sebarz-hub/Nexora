@@ -1,3 +1,5 @@
+set check_function_bodies = off;
+create extension if not exists btree_gist;
 -- =============================================================================
 -- 00000000000000_init.sql
 -- Inicialización: extensiones y enums base.

@@ -1,6 +1,6 @@
 import { AlertTriangle, BarChart3, Building2, CalendarDays, LayoutDashboard, Package, Users, type LucideIcon } from 'lucide-react';
 
-export const ICONOS: Record<string, LucideIcon> = {
+const ICONOS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   espacios: Building2,
   reservas: CalendarDays,
@@ -9,3 +9,7 @@ export const ICONOS: Record<string, LucideIcon> = {
   usuarios: Users,
   reportes: BarChart3,
 };
+
+export function iconoDe(clave: string): LucideIcon {
+  return ICONOS[clave] ?? LayoutDashboard;
+}

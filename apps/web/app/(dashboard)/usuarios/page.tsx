@@ -16,8 +16,8 @@ export default async function UsuariosPage({ searchParams }: { searchParams: { q
   const rol = esRol(searchParams.rol) ? searchParams.rol : '';
   const estado = searchParams.estado === 'activo' || searchParams.estado === 'inactivo' ? searchParams.estado : '';
 
-  let consulta = supabase.from('perfiles').select('id, nombre_completo, correo, rol, activo, ultimo_acceso').order('nombre_completo');
-  if (q) consulta = consulta.or(`nombre_completo.ilike.%${q}%,correo.ilike.%${q}%`);
+  let consulta = supabase.from('perfiles').select('id, nombre_completo, correo_contacto, rol, activo, ultimo_acceso').order('nombre_completo');
+  if (q) consulta = consulta.or(`nombre_completo.ilike.%${q}%,correo_contacto.ilike.%${q}%`);
   if (rol) consulta = consulta.eq('rol', rol);
   if (estado) consulta = consulta.eq('activo', estado === 'activo');
   const { data: usuarios, error } = await consulta;
@@ -61,7 +61,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: { q
                     <p className="font-medium">{u.nombre_completo}</p>
                     <Etiqueta tono={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</Etiqueta>
                   </div>
-                  <p className="text-sm text-nexora-slate">{u.correo}</p>
+                  <p className="text-sm text-nexora-slate">{u.correo_contacto ?? '—'}</p>
                   <p className="mt-1 text-xs text-nexora-slate">{ETIQUETA_ROL[u.rol as keyof typeof ETIQUETA_ROL] ?? u.rol} · Última conexión: {conectado(u.ultimo_acceso)}</p>
                 </Link>
               </li>
@@ -76,7 +76,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: { q
                 {usuarios.map((u) => (
                   <tr key={u.id} className="hover:bg-nexora-cloud/60">
                     <td className="px-4 py-3"><Link href={`/usuarios/${u.id}`} className="font-medium text-nexora-blue underline">{u.nombre_completo}</Link></td>
-                    <td className="px-4 py-3">{u.correo}</td>
+                    <td className="px-4 py-3">{u.correo_contacto ?? '—'}</td>
                     <td className="px-4 py-3">{ETIQUETA_ROL[u.rol as keyof typeof ETIQUETA_ROL] ?? u.rol}</td>
                     <td className="px-4 py-3"><Etiqueta tono={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</Etiqueta></td>
                     <td className="px-4 py-3">{conectado(u.ultimo_acceso)}</td>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, LogOut, MoreHorizontal, User } from 'lucide-react';
 import type { ItemMenu } from '@/lib/permisos';
-import { ICONOS } from './iconos';
+import { iconoDe } from './iconos';
 
 const PRIMARIOS = ['/dashboard', '/espacios', '/reservas', '/inventario'];
 
@@ -22,7 +22,7 @@ export function BottomNav({ items, cerrarSesion }: { items: ItemMenu[]; cerrarSe
       {abierto && (
         <div className="fixed inset-x-0 bottom-16 z-20 border-t border-nexora-slate/20 bg-white p-3 shadow-lg" role="menu">
           {resto.map((i) => {
-            const Icono = ICONOS[i.icono];
+            const Icono = iconoDe(i.icono);
             return <Link key={i.href} href={i.href} onClick={() => setAbierto(false)} className={enlaceMas}><Icono className="h-5 w-5" aria-hidden />{i.etiqueta}</Link>;
           })}
           <Link href="/notificaciones" onClick={() => setAbierto(false)} className={enlaceMas}><Bell className="h-5 w-5" aria-hidden />Notificaciones</Link>
@@ -34,7 +34,7 @@ export function BottomNav({ items, cerrarSesion }: { items: ItemMenu[]; cerrarSe
       )}
       <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-nexora-slate/20 bg-white pb-[env(safe-area-inset-bottom)]">
         {principales.map((i) => {
-          const Icono = ICONOS[i.icono];
+          const Icono = iconoDe(i.icono);
           const activo = pathname === i.href || pathname.startsWith(`${i.href}/`);
           return (
             <Link key={i.href} href={i.href} aria-current={activo ? 'page' : undefined} className={`${base} ${activo ? 'font-medium text-nexora-blue' : 'text-nexora-slate'}`}>

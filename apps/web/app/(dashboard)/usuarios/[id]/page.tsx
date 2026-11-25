@@ -10,7 +10,7 @@ import { cambiarEstadoUsuario } from '../actions';
 import { CambiarRol } from './cambiar-rol';
 import { UsuarioEditarForm } from './usuario-editar-form';
 
-const CAMPOS: Record<string, string> = { rol: 'Rol', activo: 'Estado', nombre_completo: 'Nombre', correo: 'Correo', organizacion: 'Organización' };
+const CAMPOS: Record<string, string> = { rol: 'Rol', activo: 'Estado', nombre_completo: 'Nombre', correo_contacto: 'Correo', institucion: 'Organización' };
 
 function valor(campo: string, v: string | null): string {
   if (v === null || v === '') return 'vacío';
@@ -22,7 +22,7 @@ function valor(campo: string, v: string | null): string {
 export default async function DetalleUsuario({ params }: { params: { id: string } }) {
   const { supabase, user } = await contextoActual();
   if (!idSchema.safeParse(params.id).success) notFound();
-  const { data: u } = await supabase.from('perfiles').select('id, nombre_completo, correo, rol, activo, organizacion, ultimo_acceso').eq('id', params.id).maybeSingle();
+  const { data: u } = await supabase.from('perfiles').select('id, nombre_completo, correo_contacto, rol, activo, institucion, ultimo_acceso').eq('id', params.id).maybeSingle();
   if (!u || !esRol(u.rol)) notFound();
 
   const { data: historial } = await supabase.from('usuario_historial')
@@ -39,12 +39,12 @@ export default async function DetalleUsuario({ params }: { params: { id: string 
           <h1 className="font-display text-2xl font-bold">{u.nombre_completo}</h1>
           <Etiqueta tono={u.activo ? 'exito' : 'neutro'}>{u.activo ? 'Activo' : 'Inactivo'}</Etiqueta>
         </div>
-        <p className="text-sm text-nexora-slate">{u.correo} · Última conexión: {u.ultimo_acceso ? formatearFechaHora(new Date(u.ultimo_acceso)) : 'Nunca'}</p>
+        <p className="text-sm text-nexora-slate">{u.correo_contacto ?? 'Sin correo'} · Última conexión: {u.ultimo_acceso ? formatearFechaHora(new Date(u.ultimo_acceso)) : 'Nunca'}</p>
       </div>
 
       <section aria-labelledby="datos" className="space-y-3">
         <h2 id="datos" className="text-lg font-semibold">Datos</h2>
-        <UsuarioEditarForm usuario={u} />
+        <UsuarioEditarForm usuario={{ id: u.id, nombre_completo: u.nombre_completo, organizacion: u.institucion, correo: u.correo_contacto }} />
       </section>
 
       <section aria-labelledby="acceso" className="space-y-4">

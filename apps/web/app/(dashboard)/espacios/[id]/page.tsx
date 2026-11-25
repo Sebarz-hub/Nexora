@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { contextoActual } from '@/lib/auth';
 import { puede } from '@/lib/permisos';
-import { ETIQUETA_ESTADO_ITEM, ETIQUETA_TIPO, type TipoEspacio } from '@/lib/tipos';
+import { ETIQUETA_ESTADO_ESPACIO, ETIQUETA_ESTADO_ITEM, ETIQUETA_TIPO, type EstadoEspacio, type TipoEspacio } from '@/lib/tipos';
 import { formatearRango, parseRango } from '@/lib/fechas';
 import { idSchema } from '@/lib/validations/espacio';
 import { Etiqueta } from '@/components/ui/etiqueta';
@@ -12,14 +12,15 @@ import { cambiarEstadoEspacio } from '../actions';
 export default async function DetalleEspacio({ params }: { params: { id: string } }) {
   const { supabase, rol } = await contextoActual();
   if (!idSchema.safeParse(params.id).success) notFound();
-  const { data: espacio } = await supabase.from('espacios').select('id, nombre, tipo, ubicacion, capacidad, descripcion, activo').eq('id', params.id).maybeSingle();
+  const { data: espacio } = await supabase.from('espacios').select('id, nombre, tipo, ubicacion, capacidad, descripcion, estado').eq('id', params.id).maybeSingle();
   if (!espacio) notFound();
+  const esActivo = espacio.estado === 'activo';
 
   const verInventario = puede(rol, 'inventario', 'leer');
   const [inventario, reservas] = await Promise.all([
     verInventario
-      ? supabase.from('inventario_items').select('id, nombre, categoria, cantidad_actual, cantidad_esperada, estado').eq('espacio_id', espacio.id).order('nombre')
-      : Promise.resolve({ data: [] as { id: string; nombre: string; categoria: string | null; cantidad_actual: number; cantidad_esperada: number; estado: string }[] }),
+      ? supabase.from('inventario_items').select('id, nombre, categoria, cantidad, estado').eq('espacio_id', espacio.id).order('nombre')
+      : Promise.resolve({ data: [] as { id: string; nombre: string; categoria: string | null; cantidad: number; estado: string }[] }),
     supabase.from('reservas').select('id, rango, estado, motivo').eq('espacio_id', espacio.id)
       .in('estado', ['pendiente', 'confirmada']).overlaps('rango', `[${new Date().toISOString()},)`).limit(20),
   ]);
@@ -31,14 +32,14 @@ export default async function DetalleEspacio({ params }: { params: { id: string 
     .slice(0, 5);
 
   const admin = puede(rol, 'espacios', 'editar');
-  const puedeReservar = espacio.activo && puede(rol, 'reservas', 'crear');
+  const puedeReservar = esActivo && puede(rol, 'reservas', 'crear');
 
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-display text-2xl font-bold">{espacio.nombre}</h1>
-          <Etiqueta tono={espacio.activo ? 'exito' : 'neutro'}>{espacio.activo ? 'Activo' : 'Inactivo'}</Etiqueta>
+          <Etiqueta tono={ETIQUETA_ESTADO_ESPACIO[espacio.estado as EstadoEspacio]?.tono ?? 'neutro'}>{ETIQUETA_ESTADO_ESPACIO[espacio.estado as EstadoEspacio]?.texto ?? espacio.estado}</Etiqueta>
         </div>
         <p className="text-sm text-nexora-slate">
           {ETIQUETA_TIPO[espacio.tipo as TipoEspacio] ?? espacio.tipo} · {espacio.ubicacion} · Capacidad: {espacio.capacidad} personas
@@ -54,12 +55,12 @@ export default async function DetalleEspacio({ params }: { params: { id: string 
             <>
               <Link href={`/espacios/${espacio.id}/editar`} className="inline-flex min-h-11 items-center rounded-lg border border-nexora-slate/40 px-4 text-sm">Editar</Link>
               <BotonConfirmado
-                etiqueta={espacio.activo ? 'Desactivar' : 'Activar'}
-                titulo={espacio.activo ? 'Desactivar espacio' : 'Activar espacio'}
-                descripcion={espacio.activo ? 'El espacio dejará de aparecer para reservas. Podrás activarlo de nuevo cuando quieras.' : 'El espacio volverá a estar disponible para reservas.'}
-                confirmar={espacio.activo ? 'Desactivar' : 'Activar'}
-                peligro={espacio.activo}
-                accion={cambiarEstadoEspacio.bind(null, espacio.id, !espacio.activo)}
+                etiqueta={esActivo ? 'Desactivar' : 'Activar'}
+                titulo={esActivo ? 'Desactivar espacio' : 'Activar espacio'}
+                descripcion={esActivo ? 'El espacio dejará de aparecer para reservas. Podrás activarlo de nuevo cuando quieras.' : 'El espacio volverá a estar disponible para reservas.'}
+                confirmar={esActivo ? 'Desactivar' : 'Activar'}
+                peligro={esActivo}
+                accion={cambiarEstadoEspacio.bind(null, espacio.id, esActivo ? 'inactivo' : 'activo')}
               />
             </>
           )}
@@ -79,7 +80,7 @@ export default async function DetalleEspacio({ params }: { params: { id: string 
                   <li key={i.id} className="flex items-center justify-between gap-3 p-3">
                     <div>
                       <p className="text-sm font-medium">{i.nombre}</p>
-                      <p className="text-xs text-nexora-slate">{i.categoria} · {i.cantidad_actual} / {i.cantidad_esperada}</p>
+                      <p className="text-xs text-nexora-slate">{i.categoria} · Cantidad: {i.cantidad}</p>
                     </div>
                     <Etiqueta tono={est.tono}>{est.texto}</Etiqueta>
                   </li>

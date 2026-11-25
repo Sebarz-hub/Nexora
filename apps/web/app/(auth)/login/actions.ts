@@ -13,7 +13,7 @@ function destinoSeguro(next: FormDataEntryValue | null): string {
 
 export async function iniciarSesion(_previo: EstadoLogin, formData: FormData): Promise<EstadoLogin> {
   const parsed = loginSchema.safeParse({ correo: formData.get('correo'), contrasena: formData.get('contrasena') });
-  if (!parsed.success) return { error: parsed.error.issues[0].message, correo: String(formData.get('correo') ?? '') };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Revisa los datos.', correo: String(formData.get('correo') ?? '') };
 
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: parsed.data.correo, password: parsed.data.contrasena });

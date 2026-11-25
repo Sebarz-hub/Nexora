@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ItemMenu } from '@/lib/permisos';
-import { ICONOS } from './iconos';
+import { iconoDe } from './iconos';
 
 export function Sidebar({ items }: { items: ItemMenu[] }) {
   const pathname = usePathname();
@@ -12,7 +12,7 @@ export function Sidebar({ items }: { items: ItemMenu[] }) {
       <p className="mb-6 px-2 font-display text-xl font-bold">NEXORA</p>
       <nav aria-label="Principal" className="flex flex-col gap-1">
         {items.map((i) => {
-          const Icono = ICONOS[i.icono];
+          const Icono = iconoDe(i.icono);
           const activo = pathname === i.href || pathname.startsWith(`${i.href}/`);
           return (
             <Link key={i.href} href={i.href} aria-current={activo ? 'page' : undefined}

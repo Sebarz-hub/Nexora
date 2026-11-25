@@ -29,7 +29,7 @@ export async function crearUsuario(_previo: EstadoForm, datos: FormData): Promis
     return { error: 'No se pudo invitar al usuario. Inténtalo de nuevo.' };
   }
   const { error: errPerfil } = await admin.from('perfiles').upsert(
-    { id: data.user.id, nombre_completo: d.nombre_completo, correo: d.correo, rol: d.rol, activo: true, organizacion: d.organizacion || null },
+    { id: data.user.id, nombre_completo: d.nombre_completo, correo_contacto: d.correo, rol: d.rol, activo: true, institucion: d.organizacion || null },
     { onConflict: 'id' },
   );
   if (errPerfil) {
@@ -51,7 +51,7 @@ export async function actualizarUsuario(_previo: EstadoForm, datos: FormData): P
   if (!actual) return { error: 'El usuario ya no existe.' };
   if (actual.rol === 'externo' && !organizacion) return { errores: { organizacion: 'Escribe la organización del usuario externo.' } };
 
-  const { data, error } = await supabase.from('perfiles').update({ nombre_completo, organizacion: organizacion || null }).eq('id', id).select('id').maybeSingle();
+  const { data, error } = await supabase.from('perfiles').update({ nombre_completo, institucion: organizacion || null }).eq('id', id).select('id').maybeSingle();
   if (error || !data) return { error: 'No se pudieron guardar los cambios.' };
   revalidatePath(`/usuarios/${id}`);
   revalidatePath('/usuarios');

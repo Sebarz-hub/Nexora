@@ -3,11 +3,11 @@
 import { Loader2 } from 'lucide-react';
 import { Campo, estiloCampo } from '@/components/ui/campo';
 import { useFormulario } from '@/hooks/use-formulario';
-import { ETIQUETA_TIPO, TIPOS_ESPACIO } from '@/lib/tipos';
+import { ESTADOS_ESPACIO, ETIQUETA_ESTADO_ESPACIO, ETIQUETA_TIPO, TIPOS_ESPACIO } from '@/lib/tipos';
 import { espacioSchema } from '@/lib/validations/espacio';
 import { guardarEspacio } from './actions';
 
-type Espacio = { id: string; nombre: string; tipo: string; ubicacion: string; capacidad: number; descripcion: string | null; activo: boolean };
+type Espacio = { id: string; nombre: string; tipo: string; ubicacion: string; capacidad: number; descripcion: string | null; estado: string };
 
 export function EspacioForm({ espacio }: { espacio?: Espacio }) {
   const { estado, onSubmit, pendiente, errorDe } = useFormulario(guardarEspacio, espacioSchema);
@@ -34,10 +34,11 @@ export function EspacioForm({ espacio }: { espacio?: Espacio }) {
       <Campo id="descripcion" etiqueta="Descripción (opcional)" error={errorDe('descripcion')}>
         <textarea id="descripcion" name="descripcion" rows={3} defaultValue={espacio?.descripcion ?? ''} className={`${estiloCampo} py-2`} {...inv('descripcion')} />
       </Campo>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" name="activo" defaultChecked={espacio?.activo ?? true} className="h-5 w-5" />
-        Espacio activo (se puede reservar)
-      </label>
+      <Campo id="estado" etiqueta="Estado" error={errorDe('estado')} ayuda="Solo los espacios activos se pueden reservar.">
+        <select id="estado" name="estado" defaultValue={espacio?.estado ?? 'activo'} className={estiloCampo} {...inv('estado')}>
+          {ESTADOS_ESPACIO.map((s) => <option key={s} value={s}>{ETIQUETA_ESTADO_ESPACIO[s].texto}</option>)}
+        </select>
+      </Campo>
       {estado.error && <p role="alert" className="text-sm text-red-600">{estado.error}</p>}
       <button type="submit" disabled={pendiente}
         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nexora-blue px-4 font-medium text-white disabled:opacity-60 md:w-auto">

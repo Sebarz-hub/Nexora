@@ -3,15 +3,18 @@ import { espacioSchema } from './validations/espacio';
 import { nuevoUsuarioSchema } from './validations/usuario';
 import { formatearFecha, formatearHora, parseRango } from './fechas';
 
-const espacioOk = { nombre: 'Aula 401', tipo: 'aula', ubicacion: 'Bloque A, piso 4', capacidad: '30', descripcion: '' };
+const espacioOk = { nombre: 'Aula 401', tipo: 'aula', ubicacion: 'Bloque A, piso 4', capacidad: '30', descripcion: '', estado: 'activo' };
 
 describe('espacioSchema', () => {
   it('acepta datos validos y convierte la capacidad', () => {
-    const r = espacioSchema.parse({ ...espacioOk, activo: 'on' });
+    const r = espacioSchema.parse(espacioOk);
     expect(r.capacidad).toBe(30);
-    expect(r.activo).toBe(true);
+    expect(r.estado).toBe('activo');
   });
-  it('casilla sin marcar es inactivo', () => expect(espacioSchema.parse(espacioOk).activo).toBe(false));
+  it('acepta en_mantenimiento y rechaza estados fuera del catalogo', () => {
+    expect(espacioSchema.safeParse({ ...espacioOk, estado: 'en_mantenimiento' }).success).toBe(true);
+    expect(espacioSchema.safeParse({ ...espacioOk, estado: 'cerrado' }).success).toBe(false);
+  });
   it('rechaza capacidad 0, decimales y tipo invalido', () => {
     expect(espacioSchema.safeParse({ ...espacioOk, capacidad: '0' }).success).toBe(false);
     expect(espacioSchema.safeParse({ ...espacioOk, capacidad: '2.5' }).success).toBe(false);

@@ -1,8 +1,8 @@
--- Seed de DESARROLLO (Anexo B). Nunca en produccion.
+-- Seed de DESARROLLO (Anexo B) adaptado al esquema real. Nunca en produccion.
 -- Contrasena de todos los usuarios de prueba: Nexora-dev-2026!
+-- perfiles.correo_contacto guarda el correo de la cuenta (el de auth.users no es legible por RLS).
 do $$
-declare
-  u record;
+declare u record;
 begin
   for u in select * from (values
     ('00000000-0000-4000-8000-000000000001'::uuid, 'camila.torres@sena.edu.co', 'Camila Torres', 'admin', null),
@@ -27,38 +27,42 @@ begin
       'email', now(), now(), now())
     on conflict do nothing;
 
-    insert into public.perfiles (id, nombre_completo, correo, rol, activo, organizacion)
+    insert into public.perfiles (id, nombre_completo, correo_contacto, rol, activo, institucion)
     values (u.id, u.nombre, u.correo, u.rol::public.rol_usuario, true, u.org)
-    on conflict (id) do update set nombre_completo = excluded.nombre_completo, correo = excluded.correo,
-      rol = excluded.rol, activo = true, organizacion = excluded.organizacion;
+    on conflict (id) do update set nombre_completo = excluded.nombre_completo, correo_contacto = excluded.correo_contacto,
+      rol = excluded.rol, activo = true, institucion = excluded.institucion;
   end loop;
 end $$;
 
-insert into public.espacios (nombre, tipo, ubicacion, capacidad, descripcion, activo)
-select v.nombre, v.tipo::public.tipo_espacio, v.ubicacion, v.capacidad, '', v.activo
+insert into public.espacios (nombre, tipo, ubicacion, capacidad, estado, descripcion)
+select v.nombre, v.tipo::public.tipo_espacio, v.ubicacion, v.capacidad, v.estado::public.estado_espacio, ''
 from (values
-  ('Aula 301 – Bloque A', 'aula', 'Bloque A, piso 3', 40, true),
-  ('Aula 205 – Bloque A', 'aula', 'Bloque A, piso 2', 35, true),
-  ('Aula 108 – Bloque B', 'aula', 'Bloque B, piso 1', 30, false),
-  ('Laboratorio de Redes y Telecomunicaciones', 'laboratorio', 'Bloque B, piso 1', 24, true),
-  ('Laboratorio de Desarrollo de Software', 'laboratorio', 'Bloque B, piso 1', 24, true),
-  ('Sala de Cómputo 2', 'sala_computo', 'Bloque C, piso 2', 30, true),
-  ('Auditorio Principal', 'auditorio', 'Bloque Central', 180, true),
-  ('Sala de Juntas Coordinación ADSO', 'sala_reuniones', 'Por definir', 12, true) -- PROPUESTA: ubicacion y capacidad por definir
-) as v(nombre, tipo, ubicacion, capacidad, activo)
+  ('Aula 301 – Bloque A', 'aula', 'Bloque A, piso 3', 40, 'activo'),
+  ('Aula 205 – Bloque A', 'aula', 'Bloque A, piso 2', 35, 'activo'),
+  ('Aula 108 – Bloque B', 'aula', 'Bloque B, piso 1', 30, 'inactivo'),
+  ('Laboratorio de Redes y Telecomunicaciones', 'laboratorio', 'Bloque B, piso 1', 24, 'activo'),
+  ('Laboratorio de Desarrollo de Software', 'laboratorio', 'Bloque B, piso 1', 24, 'activo'),
+  ('Sala de Cómputo 2', 'sala_computo', 'Bloque C, piso 2', 30, 'activo'),
+  ('Auditorio Principal', 'auditorio', 'Bloque Central', 180, 'activo'),
+  ('Sala de Juntas Coordinación ADSO', 'sala_reuniones', 'Por definir', 12, 'activo') -- PROPUESTA: ubicacion y capacidad por definir
+) as v(nombre, tipo, ubicacion, capacidad, estado)
 where not exists (select 1 from public.espacios e where lower(e.nombre) = lower(v.nombre) and e.ubicacion = v.ubicacion);
 
-insert into public.inventario_items (espacio_id, nombre, categoria, cantidad_esperada, cantidad_actual, estado)
-select e.id, v.item, v.categoria, v.esperada, v.actual, v.estado::public.estado_item
+-- inventario_items guarda una sola "cantidad" (la actual). La cantidad esperada del Anexo B se resuelve en la semana 10.
+insert into public.inventario_items (espacio_id, nombre, categoria, cantidad, estado)
+select e.id, v.item, v.categoria, v.cantidad, v.estado
 from (values
-  ('Laboratorio de Redes y Telecomunicaciones', 'Computador de escritorio', 'Cómputo', 24, 24, 'disponible'),
-  ('Laboratorio de Redes y Telecomunicaciones', 'Switch Cisco 24 puertos', 'Redes', 4, 4, 'disponible'),
-  ('Laboratorio de Redes y Telecomunicaciones', 'Router MikroTik', 'Redes', 6, 6, 'disponible'),
-  ('Laboratorio de Redes y Telecomunicaciones', 'Patch panel 24 puertos', 'Redes', 2, 2, 'en_reparacion'),
-  ('Aula 301 – Bloque A', 'Silla ergonómica', 'Mobiliario', 40, 40, 'disponible'),
-  ('Sala de Cómputo 2', 'Mouse inalámbrico', 'Cómputo', 30, 28, 'faltante'),
-  ('Auditorio Principal', 'Videobeam Epson', 'Audiovisual', 1, 1, 'danado'),
-  ('Sala de Juntas Coordinación ADSO', 'Proyector portátil', 'Audiovisual', 1, 1, 'en_reparacion')
-) as v(espacio, item, categoria, esperada, actual, estado)
+  ('Laboratorio de Redes y Telecomunicaciones', 'Computador de escritorio', 'Cómputo', 24, 'disponible'),
+  ('Laboratorio de Redes y Telecomunicaciones', 'Switch Cisco 24 puertos', 'Redes', 4, 'disponible'),
+  ('Laboratorio de Redes y Telecomunicaciones', 'Router MikroTik', 'Redes', 6, 'disponible'),
+  ('Laboratorio de Redes y Telecomunicaciones', 'Patch panel 24 puertos', 'Redes', 2, 'en_reparacion'),
+  ('Aula 301 – Bloque A', 'Silla ergonómica', 'Mobiliario', 40, 'disponible'),
+  ('Sala de Cómputo 2', 'Mouse inalámbrico', 'Cómputo', 28, 'faltante'),
+  ('Auditorio Principal', 'Videobeam Epson', 'Audiovisual', 1, 'danado'),
+  ('Sala de Juntas Coordinación ADSO', 'Proyector portátil', 'Audiovisual', 1, 'en_reparacion')
+) as v(espacio, item, categoria, cantidad, estado)
 join public.espacios e on lower(e.nombre) = lower(v.espacio)
 where not exists (select 1 from public.inventario_items i where i.espacio_id = e.id and lower(i.nombre) = lower(v.item));
+
+-- El seed no debe dejar historial de auditoria de usuarios.
+delete from public.usuario_historial;

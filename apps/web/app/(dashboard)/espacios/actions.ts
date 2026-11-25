@@ -6,6 +6,7 @@ import { contextoActual } from '@/lib/auth';
 import { puede } from '@/lib/permisos';
 import { porCampo, type EstadoForm } from '@/lib/estado-form';
 import { espacioSchema, idSchema } from '@/lib/validations/espacio';
+import { ESTADOS_ESPACIO } from '@/lib/tipos';
 
 export async function guardarEspacio(_previo: EstadoForm, datos: FormData): Promise<EstadoForm> {
   const { supabase, rol } = await contextoActual();
@@ -17,6 +18,14 @@ export async function guardarEspacio(_previo: EstadoForm, datos: FormData): Prom
   const parsed = espacioSchema.safeParse(Object.fromEntries(datos));
   if (!parsed.success) return { errores: porCampo(parsed.error) };
 
+  if (id && parsed.data.estado !== 'activo') {
+    const { data: previo } = await supabase.from('espacios').select('estado').eq('id', id).maybeSingle();
+    if (previo?.estado === 'activo') {
+      const { count } = await supabase.from('reservas').select('id', { count: 'exact', head: true })
+        .eq('espacio_id', id).in('estado', ['pendiente', 'confirmada']).overlaps('rango', `[${new Date().toISOString()},)`);
+      if (count && count > 0) return { errores: { estado: `Tiene ${count} reserva(s) vigentes o próximas. Cancélalas antes de cambiar el estado.` } };
+    }
+  }
   const consulta = id
     ? supabase.from('espacios').update(parsed.data).eq('id', id).select('id').maybeSingle()
     : supabase.from('espacios').insert(parsed.data).select('id').maybeSingle();
@@ -30,18 +39,19 @@ export async function guardarEspacio(_previo: EstadoForm, datos: FormData): Prom
   redirect(`/espacios/${data.id}`);
 }
 
-export async function cambiarEstadoEspacio(id: string, activo: boolean): Promise<EstadoForm> {
+export async function cambiarEstadoEspacio(id: string, estado: string): Promise<EstadoForm> {
   const { supabase, rol } = await contextoActual();
   if (!idSchema.safeParse(id).success) return { error: 'Espacio no válido.' };
   if (!puede(rol, 'espacios', 'desactivar')) return { error: 'No tienes permiso para esta acción.' };
 
-  if (!activo) {
+  if (!(ESTADOS_ESPACIO as readonly string[]).includes(estado)) return { error: 'Estado no válido.' };
+  if (estado !== 'activo') {
     // PROPUESTA: no se desactiva un espacio con reservas vigentes o futuras.
     const { count } = await supabase.from('reservas').select('id', { count: 'exact', head: true })
       .eq('espacio_id', id).in('estado', ['pendiente', 'confirmada']).overlaps('rango', `[${new Date().toISOString()},)`);
     if (count && count > 0) return { error: `No puedes desactivarlo: tiene ${count} reserva(s) vigentes o próximas. Cancélalas primero.` };
   }
-  const { data, error } = await supabase.from('espacios').update({ activo }).eq('id', id).select('id').maybeSingle();
+  const { data, error } = await supabase.from('espacios').update({ estado }).eq('id', id).select('id').maybeSingle();
   if (error || !data) return { error: 'No se pudo cambiar el estado del espacio.' };
   revalidatePath('/espacios');
   return {};

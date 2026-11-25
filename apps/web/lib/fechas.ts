@@ -5,8 +5,8 @@ export function parseRango(rango: string): { inicio: Date; fin: Date } | null {
   const m = rango.match(/^[\[(]"?([^",]+)"?,"?([^")\]]+)"?[)\]]$/);
   if (!m) return null;
   const aFecha = (s: string) => new Date(s.trim().replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
-  const inicio = aFecha(m[1]);
-  const fin = aFecha(m[2]);
+  const inicio = aFecha(m[1] ?? "");
+  const fin = aFecha(m[2] ?? "");
   return Number.isNaN(inicio.getTime()) || Number.isNaN(fin.getTime()) ? null : { inicio, fin };
 }
 
